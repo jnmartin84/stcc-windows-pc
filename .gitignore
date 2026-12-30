@@ -1,0 +1,10 @@
+/build/
+/saves/
+*.bin
+*.BIN
+*.cue
+*.CUE
+*.iso
+*.ISO
+__pycache__/
+.DS_Store

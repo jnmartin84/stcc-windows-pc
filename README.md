@@ -1,0 +1,63 @@
+# Sega Touring Car Championship
+
+Native offline builds for desktop (SDL2 and OpenGL) and Dreamcast (KallistiOS).
+
+Use your own **Windows CD** in single-BIN/CUE format. The CUE must name a BIN
+in the same directory, with one MODE2/2352 data track and 18 audio tracks.
+The English PC release is supported. No game files are included.
+
+Run commands from the repository root with Python 3.10 or newer. Replace
+`/path/to/SegaTCC.cue` with your CUE path. Prepare data once per disc.
+If you want both builds, the Dreamcast preparation step covers both.
+
+## Desktop
+
+Install a C11 compiler (Clang or GCC), CMake 3.20+, pkg-config, SDL2 2.0.18+
+and OpenGL development headers. On macOS with Xcode Command Line Tools,
+`brew install cmake pkg-config sdl2` supplies the build dependencies.
+
+```sh
+python3 tools/prepare.py "/path/to/SegaTCC.cue"
+cmake -S . -B build/desktop
+cmake --build build/desktop -j8
+./build/desktop/stcc
+```
+
+Keep the BIN in place for music. If you move it, rerun preparation.
+Use `--fullscreen` for full screen or `--mute` to disable audio. Saves go in
+`saves/`.
+
+Use the arrow keys and Enter in menus. Steer with Left and Right, accelerate
+with X, brake with Z and change view with V. Enter opens the race pause menu.
+
+For a gamepad, connect it before launch. Press F5, choose **Select Devices**
+and set **Player 1** to **Game Pad**. Set bindings under **Player 1 Settings**
+→ **Buttons**.
+
+## Dreamcast
+
+Install a host C compiler, FFmpeg, GNU Make, KallistiOS with its SH-4
+toolchain, and `dc-tool-ip`. Set `KOS_ENVIRON` to the full path of your
+KallistiOS `environ.sh` if it is outside `/opt/toolchains/dc/kos`.
+
+```sh
+python3 tools/prepare.py --dreamcast "/path/to/SegaTCC.cue"
+make -f Makefile.dc -j8
+```
+
+Boot the console into dcload-ip. Run the following command on the host and
+leave it running so the game can read the data and music through `/pc`.
+
+```sh
+dc-tool-ip -x "$PWD/build/dreamcast/stcc.elf" -c "$PWD/build/disc"
+```
+
+Use Start at the title screen. Steer with the stick or D-pad, accelerate
+with X and brake with Y. Press **A + B + X + Y + Start** together to exit.
+Dreamcast saves are temporary and live in `/ram`.
+
+## License
+
+This project's original contributions are licensed under
+[CC BY-NC-SA 4.0](LICENSE). The license excludes third-party material,
+including Sega's original game, assets and trademarks.

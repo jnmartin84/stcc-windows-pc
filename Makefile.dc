@@ -1,0 +1,22 @@
+SHELL := /bin/bash
+KOS_ENVIRON ?= $(if $(KOS_BASE),$(KOS_BASE),/opt/toolchains/dc/kos)/environ.sh
+BUILD := build/dreamcast
+SOURCES := $(sort $(wildcard src/game/*.c src/game/float/*.c src/dreamcast/*/*.c))
+OBJECTS := $(SOURCES:src/%.c=$(BUILD)/obj/%.o)
+
+# SH-4 uses the single-precision math implementation.
+CFLAGS := -std=gnu11 -O3 -Wall -Wextra -Isrc -DSTCC_DREAMCAST \
+          -fsigned-char -fwrapv -fno-strict-aliasing \
+          -ffast-math -ffp-contract=fast -fbuiltin -mfsca -mfsrra -m4-single \
+          -ffunction-sections -fdata-sections
+
+$(BUILD)/stcc.elf: $(OBJECTS) Makefile.dc
+	@echo "Linking $@"
+	@source "$(KOS_ENVIRON)" && kos-cc -Wl,--gc-sections -o "$@" $(OBJECTS) -lm
+
+$(BUILD)/obj/%.o: src/%.c Makefile.dc
+	@mkdir -p "$(@D)"
+	@echo "Compiling $<"
+	@source "$(KOS_ENVIRON)" && kos-cc $(CFLAGS) -MMD -MP -c "$<" -o "$@"
+
+-include $(OBJECTS:.o=.d)

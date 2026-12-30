@@ -1,0 +1,79 @@
+/* Courses 4, 5 and 6 share the placements for courses 1, 2 and 3. */
+typedef struct Spawn {
+    uint32_t position[3], kind;
+} Spawn;
+
+static const Spawn spawns_0[17] = {
+    {{0xfe9f2dd3u, 0x00000000u, 0xff82d127u}, 0},
+    {{0xfea1cfe0u, 0x00000000u, 0xff8908f6u}, 0},
+    {{0xfea47f7du, 0x00000000u, 0xff8f3a5fu}, 0},
+    {{0xfea73ceeu, 0x00000000u, 0xff9563d8u}, 0},
+    {{0xfeaa0979u, 0x00000000u, 0xff9b8396u}, 0},
+    {{0xfeace76du, 0x00000000u, 0xffa196c3u}, 0},
+    {{0x013e2000u, 0x00003333u, 0xffdfb68eu}, 0},
+    {{0x01528418u, 0x00003333u, 0xffc9936fu}, 0},
+    {{0x0161e937u, 0x00003333u, 0xffb0158fu}, 0},
+    {{0xffe0c9fcu, 0x00053333u, 0xff32cac1u}, 0},
+    {{0xffd508c2u, 0x00053333u, 0xff33045bu}, 0},
+    {{0xfeae28b5u, 0xfffdddddu, 0xfec0578eu}, 0},
+    {{0xfe9a31aau, 0xfffe6849u, 0xfecb5df4u}, 0},
+    {{0x013343d7u, 0x00000000u, 0xffc9c2f9u}, 0},
+    {{0x01434e14u, 0x00000000u, 0xffb663d1u}, 0},
+    {{0x014f5e76u, 0x00000000u, 0xffa01a4bu}, 0},
+    {{0x01570978u, 0x00000000u, 0xff87dc29u}, 0},
+};
+static const Spawn spawns_2[26] = {
+    {{0xfe718c8cu, 0x0001bd9au, 0x00543a57u}, 0}, {{0xfe81df3cu, 0x00017b52u, 0x004c2c36u}, 0},
+    {{0xfe91578eu, 0x00013333u, 0x004364eau}, 0}, {{0x0196f374u, 0x00004629u, 0xffe0c0dfu}, 0},
+    {{0x01a65ba5u, 0x00003b04u, 0xffd55069u}, 0}, {{0x01b41c6au, 0x00003420u, 0xffc7a14fu}, 0},
+    {{0x01bf9be7u, 0x00003333u, 0xffb7f5d7u}, 0}, {{0x01c8926eu, 0x00003333u, 0xffa6c986u}, 0},
+    {{0x01cef810u, 0x00003333u, 0xff94d22eu}, 0}, {{0x01d31d2fu, 0x00003333u, 0xff8272f2u}, 0},
+    {{0x01a5dfbeu, 0xfffcb00fu, 0xfed91646u}, 0}, {{0x019fb999u, 0xfffb8c81u, 0xfeca40c5u}, 0},
+    {{0x0197f70au, 0xfffaa9f8u, 0xfebe2b44u}, 0}, {{0x00e18c08u, 0xfff8f744u, 0xfe91ea7fu}, 0},
+    {{0x00d1c872u, 0xfff97086u, 0xfe921811u}, 0}, {{0x00c49d70u, 0xfff9f5e2u, 0xfe953582u}, 0},
+    {{0x00647439u, 0xfffb359cu, 0xfee5e7f0u}, 0}, {{0x00590c8bu, 0xfffb1adfu, 0xfeef3021u}, 0},
+    {{0x004cc09du, 0xfffb238du, 0xfef457cfu}, 0}, {{0x003de134u, 0xfffc191cu, 0xff0b8d92u}, 0},
+    {{0x002b8ea4u, 0xfffb7b7eu, 0xff0ad063u}, 0}, {{0xff157811u, 0x00033333u, 0xfe735fbfu}, 0},
+    {{0xff06e419u, 0x000355c2u, 0xfe6efeb9u}, 0}, {{0xfef96938u, 0x00035e31u, 0xfe6e8b86u}, 0},
+    {{0xff357fbfu, 0x00000000u, 0xfff71a3du}, 0}, {{0xff3e5811u, 0x00000000u, 0xfff6a435u}, 0},
+};
+static const Spawn spawns_3[15] = {
+    {{0xff43820du, 0x00020546u, 0x00ed33f7u}, 0},
+    {{0xff3ec938u, 0x00024af2u, 0x00f55604u}, 0},
+    {{0xff3baa3eu, 0x00028c6au, 0x00ff4872u}, 0},
+    {{0xff3b8b44u, 0x0002c2aeu, 0x010ab604u}, 0},
+    {{0xff6daac1u, 0x00010676u, 0x01978cccu}, 0},
+    {{0xff739b65u, 0x00011134u, 0x01a0da1cu}, 0},
+    {{0xff7deb03u, 0x00011b49u, 0x01a6f958u}, 0},
+    {{0xff89e76du, 0x00012d57u, 0x01a780c4u}, 0},
+    {{0xff94a20du, 0x000147cfu, 0x01a4acccu}, 0},
+    {{0x000315c5u, 0x00023044u, 0xfe9190e6u}, 0},
+    {{0xfff68894u, 0x00023044u, 0xfe89526fu}, 0},
+    {{0xffe8a482u, 0x00023044u, 0xfe8713f8u}, 0},
+    {{0xffda6a65u, 0x00023044u, 0xfe8ab894u}, 0},
+    {{0xffced5feu, 0x00023044u, 0xfe93f605u}, 0},
+    {{0xffc88289u, 0x00023044u, 0xfea1fb65u}, 0},
+};
+static const Spawn spawns_4[8] = {
+    {{0xff2cfceeu, 0x00000903u, 0x001f9cb9u}, 0},
+    {{0xff36fd71u, 0x000003d7u, 0x00141909u}, 0},
+    {{0xff431f3cu, 0x00000076u, 0x0009e4b1u}, 0},
+    {{0xff5132b1u, 0x00000000u, 0x000237bfu}, 0},
+    {{0x018d770au, 0xfffe2c7cu, 0x004d3c8bu}, 0},
+    {{0x01935581u, 0xfffe6063u, 0x005b7518u}, 0},
+    {{0x01975db2u, 0xfffeaf46u, 0x0069fdf3u}, 0},
+    {{0x019a0189u, 0xffff0407u, 0x007895c2u}, 0},
+};
+
+static const struct {
+    const Spawn *records;
+    unsigned count;
+} courses[9] = {{spawns_0, 17},
+                {spawns_0 + 6, 7},
+                {spawns_2, 26},
+                {spawns_3, 15},
+                {spawns_0 + 6, 7},
+                {spawns_2, 26},
+                {spawns_3, 15},
+                {spawns_4, 8},
+                {NULL, 0}};
