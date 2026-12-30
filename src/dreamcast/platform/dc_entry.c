@@ -1,30 +1,45 @@
-#include "platform/music.h"
-#include <dc/sound/sound.h>
 /* Dreamcast/KallistiOS entry for the complete standalone offline game. */
-#include "game/game.h"
+#include "dc_platform.h"
 #include "game/asset_path.h"
+#include "game/game.h"
 #include "game/native_state.h"
 #include "game/platform.h"
-#include "dc_platform.h"
+#include "platform/music.h"
 
 #include <arch/arch.h>
+#include <dc/sound/sound.h>
 
 #include <stdio.h>
-#include <sys/stat.h>
+#include <stdlib.h>
 
-static const char *asset_root(void) {
-    struct stat info;
-    if (stat("/pc/Stcc/Data", &info) == 0)
-        return "/pc";
-    if (stat("/cd/Stcc/Data", &info) == 0)
-        return "/cd";
-    return "/pc";
+/* KOS initializes the ISO volume on the first open. A directory stat
+ * alone can miss a freshly booted disc. Check for the Dreamcast bank too,
+ * so an incomplete desktop tree on /pc doesn't mask the disc. */
+static bool select_game_data(const char *root) {
+    stcc_paths.disc = root;
+    FILE *records = stcc_open_binary("RECORDS.BIN");
+    if (!records)
+        return false;
+    fclose(records);
+
+    char *path = stcc_asset_path(STCC_DC_DIR, "course-0-0-0.sttb");
+    FILE *bank = path ? fopen(path, "rb") : NULL;
+    free(path);
+    if (!bank)
+        return false;
+    fclose(bank);
+    return true;
 }
 
 int main(int argc, char **argv) {
     (void)argc;
     (void)argv;
-    stcc_paths = (StccPaths){.disc = asset_root(), .saves = "/ram"};
+    stcc_paths.saves = "/ram";
+    if (!select_game_data("/pc") && !select_game_data("/cd")) {
+        fprintf(stderr, "STCC: missing prepared Dreamcast data under /pc or /cd\n");
+        return 1;
+    }
+    printf("STCC: loading game data from %s\n", stcc_paths.disc);
     stcc_initialize_state();
 
     if (!stcc_dc_open_display()) {

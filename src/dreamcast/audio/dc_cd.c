@@ -3,6 +3,7 @@
  * Track 1 is the PC data track. Tracks 2..19 are stored as raw interleaved
  * signed PCM8 stereo at 22,050 Hz under Data/DC/Music.
  */
+#include "game/asset_path.h"
 #include "platform/music.h"
 
 #include <kos.h>
@@ -10,6 +11,7 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 enum {
@@ -55,22 +57,12 @@ static void destroy_stream_locked(void) {
 }
 
 static FILE *open_track_file(unsigned track) {
-    static const char *roots[] = {"/pc", "/cd"};
-    char path[96];
-    FILE *file;
-    unsigned root;
-
-    for (root = 0; root < sizeof roots / sizeof roots[0]; ++root) {
-        int length =
-            snprintf(path, sizeof path, "%s/Stcc/Data/DC/Music/track%02u.pcm", roots[root], track);
-
-        if (length <= 0 || (size_t)length >= sizeof path)
-            continue;
-        file = fopen(path, "rb");
-        if (file)
-            return file;
-    }
-    return NULL;
+    char name[32];
+    snprintf(name, sizeof name, "Music/track%02u.pcm", track);
+    char *path = stcc_asset_path(STCC_DC_DIR, name);
+    FILE *file = path ? fopen(path, "rb") : NULL;
+    free(path);
+    return file;
 }
 
 static int create_stream_locked(unsigned track) {

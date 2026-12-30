@@ -1,7 +1,7 @@
 # Sega Touring Car Championship
 
 Native offline builds for desktop (SDL2 and OpenGL) and Dreamcast (KallistiOS).
-The Dreamcast build supports [VMU saves](#vmu-saves).
+The Dreamcast build supports [bootable CDI images](#boot-from-disc) and [VMU saves](#vmu-saves).
 
 Use your own **Windows CD** in single-BIN/CUE format. The CUE must name a BIN
 in the same directory, with one MODE2/2352 data track and 18 audio tracks.
@@ -37,21 +37,38 @@ and set **Player 1** to **Game Pad**. Set bindings under **Player 1 Settings**
 
 ## Dreamcast
 
-Install a host C compiler, FFmpeg, GNU Make, KallistiOS with its SH-4
-toolchain, and `dc-tool-ip`. Set `KOS_ENVIRON` to the full path of your
+Install a host C compiler, FFmpeg, GNU Make and KallistiOS with its SH-4
+toolchain. Set `KOS_ENVIRON` to the full path of your
 KallistiOS `environ.sh` if it is outside `/opt/toolchains/dc/kos`.
 
 ```sh
 python3 tools/prepare.py --dreamcast "/path/to/SegaTCC.cue"
-make -f Makefile.dc -j8
 ```
 
-Boot the console into dcload-ip. Run the following command on the host and
-leave it running so the game can read the data and music through `/pc`.
+### Boot from disc
+
+Install `mkdcdisc` and run the following command. If it isn't on your PATH,
+append `MKDCDISC=/path/to/mkdcdisc`.
 
 ```sh
+make -f Makefile.dc -j8 cdi
+```
+
+Boot `build/dreamcast/stcc.cdi` directly. It includes the executable and the
+prepared `Stcc` folder. The game reads data and music from `/cd/Stcc` without
+a host connection. Keep the image private because it contains game assets.
+
+### Load over the network
+
+Boot the console into dcload-ip. Run these commands on the host and leave
+`dc-tool-ip` running. The game checks `/pc/Stcc` first, then `/cd/Stcc`.
+
+```sh
+make -f Makefile.dc -j8
 dc-tool-ip -x "$PWD/build/dreamcast/stcc.elf" -c "$PWD/build/disc"
 ```
+
+### Controls
 
 Use Start at the title screen. Steer with the stick or D-pad, accelerate
 with X and brake with Y. Press **A + B + X + Y + Start** together to save and exit.
@@ -65,7 +82,7 @@ and the active AI driver. Keep the card connected until saving finishes.
 
 The game uses one file, `STCC_SAVE`. It needs at least two blocks and can
 grow as you play. Interrupting a save can damage the file.
-Check the dcload terminal for save status. Without a card, progress lasts
+When using dcload, check its terminal for save status. Without a card, progress lasts
 for one session. Separate replays, ghosts and extra AI files stay in `/ram`.
 
 ## License

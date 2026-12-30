@@ -1,6 +1,7 @@
 SHELL := /bin/bash
 KOS_ENVIRON ?= $(if $(KOS_BASE),$(KOS_BASE),/opt/toolchains/dc/kos)/environ.sh
 BUILD := build/dreamcast
+MKDCDISC ?= mkdcdisc
 SOURCES := $(sort $(wildcard src/game/*.c src/game/float/*.c src/dreamcast/*/*.c))
 OBJECTS := $(SOURCES:src/%.c=$(BUILD)/obj/%.o)
 
@@ -18,5 +19,12 @@ $(BUILD)/obj/%.o: src/%.c Makefile.dc
 	@mkdir -p "$(@D)"
 	@echo "Compiling $<"
 	@source "$(KOS_ENVIRON)" && kos-cc $(CFLAGS) -MMD -MP -c "$<" -o "$@"
+
+.PHONY: cdi
+cdi: $(BUILD)/stcc.elf
+	@test -f build/disc/Stcc/Data/DC/course-0-0-0.sttb && test -f build/disc/Stcc/Data/Bin/RECORDS.BIN || \
+	    { echo "Prepare the game data with python3 tools/prepare.py --dreamcast first." >&2; exit 1; }
+	"$(MKDCDISC)" -n "Sega Touring Car Championship" -e "$<" \
+	    -d build/disc/Stcc -N -o "$(BUILD)/stcc.cdi"
 
 -include $(OBJECTS:.o=.d)
