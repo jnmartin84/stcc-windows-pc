@@ -46,7 +46,7 @@ int stcc_game_run(uint64_t duration_ms, bool fullscreen, const char *options) {
     uint64_t begin = stcc_host_ticks();
     while (!quit_requested) {
         stcc_host_pump();
-        if (duration_ms && stcc_host_ticks() - begin >= duration_ms)
+        if (quit_requested || (duration_ms && stcc_host_ticks() - begin >= duration_ms))
             break;
         stcc_run_pending_dialog();
         if (!stcc_display.menu_open && !stcc_frontend.window_inactive) {
@@ -54,11 +54,12 @@ int stcc_game_run(uint64_t duration_ms, bool fullscreen, const char *options) {
             stcc_game_update();
         }
     }
-    /* A timed capture and a canceled media request must leave the profile
-     * untouched. Only an explicit quit persists the current player state. */
+    /* Skip the exit save for timed captures and canceled media requests. */
     if (quit_requested) {
         stcc_restore_playback_settings();
+#ifndef STCC_DREAMCAST
         stcc_save_learning_file();
+#endif
         stcc_save_profile();
     }
     return 0;

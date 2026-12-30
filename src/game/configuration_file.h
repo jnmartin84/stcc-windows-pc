@@ -6,6 +6,18 @@
 #include <string.h>
 #include <stdbool.h>
 
+enum {
+    STCC_RECORD_BYTES = 0x3734,
+    STCC_CONTROL_BYTES = 0xb24,
+    STCC_SETTINGS_BYTES = 0x68,
+    STCC_PROFILE_BYTES = STCC_RECORD_BYTES + STCC_CONTROL_BYTES + STCC_SETTINGS_BYTES
+};
+
+void stcc_default_profile(void);
+#ifdef STCC_DREAMCAST
+void stcc_transfer_profile(uint8_t *data, bool loading);
+#endif
+
 /* STCC.DAT owns little-endian records. A short read applies exactly its
  * prefix, including any low bytes of a split integer. Keep this behavior
  * at the file boundary so the game can work with native fields. */

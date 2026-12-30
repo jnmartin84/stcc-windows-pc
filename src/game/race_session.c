@@ -4,6 +4,7 @@
 #include "geometry_view.h"
 #include "race_session.h"
 #include "car_selection.h"
+#include "configuration.h"
 #include "display.h"
 #include "effect_nodes.h"
 #include "effect_types.h"
@@ -144,6 +145,13 @@ static void start_results(void) {
 static void update_results(void) {
     if (stcc_update_results() && stcc_session.paired_active)
         stcc_session.phase = STCC_SESSION_BEGIN;
+
+#ifdef STCC_DREAMCAST
+    /* Save after record entry and before the next selection or race. */
+    if (stcc_session.phase != STCC_SESSION_RESULTS && !stcc_playback.active)
+        stcc_save_profile();
+#endif
+
     if (stcc_session.phase != STCC_SESSION_EXIT_START)
         return;
     if (stcc_playback.active) {

@@ -51,7 +51,7 @@ void stcc_host_pump(void) {
     state = controller ? maple_dev_status(controller) : NULL;
     if (state && (state->buttons & (CONT_A | CONT_B | CONT_X | CONT_Y | CONT_START)) ==
                      (CONT_A | CONT_B | CONT_X | CONT_Y | CONT_START))
-        stcc_host_exit(0);
+        stcc_request_quit();
     stcc_dc_poll_voices();
     thd_pass();
 }

@@ -147,7 +147,10 @@ const char *stcc_game_startup(bool fullscreen, const char *options) {
     stcc_load_loading_strip();
     stcc_reconnect_controllers();
     initialize_session();
+#ifndef STCC_DREAMCAST
+    /* On Dreamcast the profile already contains the active learning bank. */
     stcc_load_learning_file();
+#endif
     if (stcc_display.fullscreen)
         stcc_set_dialog_focus(false);
     stcc_sound.testing = false;

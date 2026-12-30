@@ -1,6 +1,7 @@
 # Sega Touring Car Championship
 
 Native offline builds for desktop (SDL2 and OpenGL) and Dreamcast (KallistiOS).
+The Dreamcast build supports [VMU saves](#vmu-saves).
 
 Use your own **Windows CD** in single-BIN/CUE format. The CUE must name a BIN
 in the same directory, with one MODE2/2352 data track and 18 audio tracks.
@@ -53,8 +54,19 @@ dc-tool-ip -x "$PWD/build/dreamcast/stcc.elf" -c "$PWD/build/disc"
 ```
 
 Use Start at the title screen. Steer with the stick or D-pad, accelerate
-with X and brake with Y. Press **A + B + X + Y + Start** together to exit.
-Dreamcast saves are temporary and live in `/ram`.
+with X and brake with Y. Press **A + B + X + Y + Start** together to save and exit.
+
+### VMU saves
+
+Insert a VMU before boot. The game loads from the first memory card it finds
+(A1 first) and saves changes when you leave the results screen or exit.
+The profile includes records, unlocks, garage setups, settings, controls
+and the active AI driver. Keep the card connected until saving finishes.
+
+The game uses one file, `STCC_SAVE`. It needs at least two blocks and can
+grow as you play. Interrupting a save can damage the file.
+Check the dcload terminal for save status. Without a card, progress lasts
+for one session. Separate replays, ghosts and extra AI files stay in `/ram`.
 
 ## License
 

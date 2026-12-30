@@ -3,6 +3,6 @@
 #include <stdbool.h>
 bool stcc_has_rally_profile(void);
 const char *stcc_load_profile(void);
-/* A failed open is silently ignored by the game. A write error is fatal. */
+/* The desktop file and Dreamcast VMU use the same profile sections. */
 bool stcc_save_profile(void);
 #endif

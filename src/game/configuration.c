@@ -34,15 +34,16 @@ bool stcc_has_rally_profile(void) {
     return false;
 }
 
-/* Version 1.00 stores records, controls and display settings, each with
- * its own checksum. A damaged section still supplies its available data
- * and does not prevent the game from reading later sections. */
-enum {
-    PROFILE_BYTES = 0x3734,
-    LEARNING_OFFSET = 0x2b10
-};
+void stcc_default_profile(void) {
+    stcc_load_default_records();
+    stcc_race_options_defaults();
+    stcc_reset_controls();
+    stcc_default_settings();
+    stcc_default_learning_bank(&stcc_learning.primary);
+}
 
-static const size_t section_sizes[] = {PROFILE_BYTES, 0xb24, 0x68};
+enum { LEARNING_OFFSET = 0x2b10 };
+static const size_t section_sizes[] = {STCC_RECORD_BYTES, STCC_CONTROL_BYTES, STCC_SETTINGS_BYTES};
 
 static void transfer_section(unsigned section, uint8_t *data, size_t bytes, bool loading) {
     StccProfile file = {data, bytes, 0, loading};
@@ -64,8 +65,23 @@ static void transfer_section(unsigned section, uint8_t *data, size_t bytes, bool
     }
 }
 
+#ifdef STCC_DREAMCAST
+/* The VMU package supplies its own version and CRC. Use the same three
+ * section layouts as STCC.DAT without the PC file framing. */
+void stcc_transfer_profile(uint8_t *data, bool loading) {
+    if (!loading)
+        memset(data, 0, STCC_PROFILE_BYTES);
+    for (unsigned section = 0; section < 3; ++section) {
+        transfer_section(section, data, section_sizes[section], loading);
+        data += section_sizes[section];
+    }
+}
+#else
+/* Version 1.00 stores records, controls and display settings, each with
+ * its own checksum. A damaged section still supplies its available data
+ * and does not prevent the game from reading later sections. */
 static bool read_configuration(FILE *file) {
-    uint8_t data[PROFILE_BYTES], version[2];
+    uint8_t data[STCC_RECORD_BYTES], version[2];
     if (fread(version, 1, 2, file) != 2 || version[0] != 0 || version[1] != 1)
         return 0;
 
@@ -89,7 +105,7 @@ static bool read_configuration(FILE *file) {
 }
 
 static bool write_configuration(FILE *file) {
-    uint8_t data[PROFILE_BYTES], version[2] = {0, 1};
+    uint8_t data[STCC_RECORD_BYTES], version[2] = {0, 1};
     if (fwrite(version, 1, 2, file) != 2)
         return 0;
 
@@ -118,11 +134,7 @@ const char *stcc_load_profile(void) {
     }
 
     /* The PC game uses defaults on any open failure. */
-    stcc_load_default_records();
-    stcc_race_options_defaults();
-    stcc_reset_controls();
-    stcc_default_settings();
-    stcc_default_learning_bank(&stcc_learning.primary);
+    stcc_default_profile();
     return NULL;
 }
 
@@ -140,3 +152,4 @@ bool stcc_save_profile(void) {
         stcc_fatal("STCC.DAT write failed");
     return true;
 }
+#endif
